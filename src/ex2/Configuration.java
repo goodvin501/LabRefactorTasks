@@ -9,11 +9,9 @@ public class Configuration {
 
 	public int departure;
 
-	public void load(Properties props) throws ConfigurationException {
-		String valueString;
-		int value;
 
-		valueString = props.getProperty("interval");
+	public int getValue(String valueString) throws ConfigurationException {
+		int value;
 		if (valueString == null) {
 			throw new ConfigurationException("monitor interval");
 		}
@@ -21,32 +19,29 @@ public class Configuration {
 		if (value <= 0) {
 			throw new ConfigurationException("monitor interval > 0");
 		}
-		interval = value;
+		return value;
+	}
 
-		valueString = props.getProperty("duration");
-		if (valueString == null) {
-			throw new ConfigurationException("duration");
-		}
-		value = Integer.parseInt(valueString);
-		if (value <= 0) {
-			throw new ConfigurationException("duration > 0");
-		}
-		if ((value % interval) != 0) {
+	public int getIntervaledValue(String valueString, int interval) throws ConfigurationException {
+		int intervaled;
+		intervaled = getValue(valueString);
+		if ((intervaled % interval) != 0) {
 			throw new ConfigurationException("duration % interval");
 		}
-		duration = value;
+		return intervaled;
+	}
+
+	// Long method and code duplication
+	public void load(Properties props) throws ConfigurationException {
+		String valueString;
+
+		valueString = props.getProperty("interval");
+		interval = getValue(valueString);
+
+		valueString = props.getProperty("duration");
+		duration = getIntervaledValue(valueString, interval);
 
 		valueString = props.getProperty("departure");
-		if (valueString == null) {
-			throw new ConfigurationException("departure offset");
-		}
-		value = Integer.parseInt(valueString);
-		if (value <= 0) {
-			throw new ConfigurationException("departure > 0");
-		}
-		if ((value % interval) != 0) {
-			throw new ConfigurationException("departure % interval");
-		}
-		departure = value;
+		departure = getIntervaledValue(valueString, interval);
 	}
 }
