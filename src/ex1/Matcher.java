@@ -6,22 +6,17 @@ public class Matcher {
 
 	public boolean match(int[] expected, int[] actual, int clipLimit, int delta) {
 
-		// Clip "too-large" values
+		// Check for length differences first
+		if (actual.length != expected.length)
+			return false;
+
+		// Clip "too-large" values and compare immediately
 		for (int i = 0; i < actual.length; i++) {
 			if (actual[i] > clipLimit)
 				actual[i] = clipLimit;
 			if (Math.abs(expected[i] - actual[i]) > delta)
 				return false;
 		}
-		// Check for length differences
-		if (actual.length != expected.length)
-			return false;
-
-		// Check that each entry within expected +/- delta
-		for (int i = 0; i < actual.length; i++)
-			if (Math.abs(expected[i] - actual[i]) > delta)
-				return false;
-
 		return true;
 	}
 }
