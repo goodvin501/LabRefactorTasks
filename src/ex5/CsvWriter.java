@@ -1,44 +1,50 @@
 package ex5;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.io.Writer;
+
 public class CsvWriter {
+	private static final String SEPARATOR = ",";
+	private static final String QUOTE = "\"";
+
+
 	public CsvWriter() {
 	}
 
 	public void write(String[][] lines) {
-		for (int i = 0; i < lines.length; i++)
-			writeLine(lines[i]);
+		for (String[] line : lines) {
+			writeLine(line);
+		}
 	}
 
 	private void writeLine(String[] fields) {
-		if (fields.length == 0)
-			System.out.println();
-		else {
-			writeField(fields[0]);
-
-			for (int i = 1; i < fields.length; i++) {
-				System.out.print(",");
-				writeField(fields[i]);
-			}
-			System.out.println();
+		try {
+			System.out.write(formatLine(fields).getBytes());
+			System.out.write(System.lineSeparator().getBytes());
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
 		}
 	}
 
-	private void writeField(String field) {
-		if (field.indexOf(',') != -1 || field.indexOf('\"') != -1)
-			writeQuoted(field);
-		else
-			System.out.print(field);
+	String formatLine(String[] fields) {
+		String[] formatted = new String[fields.length];
+		for (int i = 0; i < fields.length; i++) {
+			formatted[i] = formatField(fields[i]);
+		}
+		return String.join(SEPARATOR, formatted);
 	}
 
-	private void writeQuoted(String field) {
-		System.out.print('\"');
-		for (int i = 0; i < field.length(); i++) {
-			char c = field.charAt(i);
-			if (c == '\"')
-				System.out.print("\"\"");
-			else
-				System.out.print(c);
-		}
-		System.out.print('\"');
+	String formatField(String field) {
+		return needsQuoting(field) ? quote(field) : field;
+	}
+
+	private boolean needsQuoting(String field) {
+		return field.contains(SEPARATOR) || field.contains(QUOTE)
+				|| field.contains("\n") || field.contains("\r");
+	}
+
+	private String quote(String field) {
+		return QUOTE + field.replace(QUOTE, QUOTE + QUOTE) + QUOTE;
 	}
 }
